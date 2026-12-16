@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCFT_WERROR=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        env:
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir build --output-on-failure
+
+  host-tests-tsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCFT_WERROR=ON -DCMAKE_C_FLAGS="-fsanitize=thread" -DCMAKE_CXX_FLAGS="-fsanitize=thread"
+      - name: Build
+        run: cmake --build build -j
+      - name: Test (TSan)
+        # fake_edge runs both TLS client and server in-process on host mbedTLS (built without MBEDTLS_THREADING_C).
+        run: ctest --test-dir build -E fake_edge --output-on-failure
+
+  esp-idf-build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32, esp32c3, esp32s3, esp32c6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build esp_idf_hello (${{ matrix.target }})
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd examples/esp_idf_hello
+          idf.py -DIDF_TARGET=${{ matrix.target }} build
+
+  platformio-build:
+    runs-on: ubuntu-latest
+    env:
+      CFT_WIFI_SSID: ci
+      CFT_WIFI_PASS: ci-pass
+      CFT_TOKEN: dummy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Cache PlatformIO
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('examples/platformio_*/platformio.ini', 'examples/platformio_espidf/sdkconfig.defaults') }}
+      - name: Install PlatformIO CLI
+        run: pip install platformio
+      - name: Build platformio_espidf
+        run: pio run -d examples/platformio_espidf
+      - name: Build platformio_arduino
+        run: pio run -d examples/platformio_arduino
