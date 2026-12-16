@@ -1,0 +1,16 @@
+build/
+build.log
+*.token
+examples/*/build/
+examples/*/sdkconfig
+examples/*/sdkconfig.old
+examples/*/managed_components/
+examples/*/dependencies.lock
+
+.pio/
+.vscode/
+examples/platformio_*/sdkconfig.*
+!examples/platformio_espidf/sdkconfig.defaults
+examples/platformio_*/dependencies.lock
+examples/platformio_*/managed_components/
+examples/platformio_*/.dummy/
