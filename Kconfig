@@ -1,0 +1,105 @@
+menu "Cloudflare Tunnel (cftunnel)"
+
+    config CFT_EDGE_HOST
+        string "Edge host"
+        default "region1.v2.argotunnel.com"
+        help
+            Cloudflare edge to connect to. region1 and region2 are the two
+            anycast names; there is no SRV lookup on the device.
+            Used when cft_config_t.edge_host is NULL.
+
+    config CFT_EDGE_PORT
+        int "Edge port"
+        range 1 65535
+        default 7844
+        help
+            Used when cft_config_t.edge_port is 0.
+
+    config CFT_MAX_REQUEST_BODY
+        int "Maximum buffered request body (bytes)"
+        range 256 1048576
+        default 16384
+        help
+            Request bodies are buffered in heap before the handler runs; larger
+            ones get "413". Used when cft_config_t.max_request_body is 0.
+
+    config CFT_MAX_STREAMS
+        int "Maximum concurrent HTTP streams"
+        range 1 64
+        default 8
+        help
+            Advertised as SETTINGS_MAX_CONCURRENT_STREAMS (+1 for the control
+            stream). Each in-flight request holds its headers and body in heap.
+            Used when cft_config_t.max_streams is 0.
+
+    config CFT_READ_TIMEOUT_MS
+        int "TLS read poll interval (ms)"
+        range 10 5000
+        default 250
+        help
+            How long the tunnel task blocks in one TLS read before it checks the
+            stop flag and flushes pending output. Also bounds how fast
+            cft_tunnel_stop() takes effect.
+
+    config CFT_IDLE_TIMEOUT_MS
+        int "Edge idle timeout (ms)"
+        range 10000 600000
+        default 15000
+        help
+            Reconnect when nothing at all was received from the edge for this
+            long. The edge sends an HTTP/2 PING about every 5 s on an idle
+            connection, so silence means a dead path (Wi-Fi drop, NAT expiry).
+            Values below the PING interval cause a reconnect every few seconds,
+            hence the 10 s minimum.
+            Used when cft_config_t.idle_timeout_ms is 0.
+
+    config CFT_HANDSHAKE_TIMEOUT_MS
+        int "Connect + TLS handshake timeout (ms)"
+        range 1000 120000
+        default 15000
+        help
+            Overall deadline for TCP connect plus the TLS handshake (DNS
+            resolution is not covered, lwIP bounds it itself).
+            Used when cft_config_t.handshake_timeout_ms is 0.
+
+    config CFT_SEND_TIMEOUT_MS
+        int "Socket send timeout (ms)"
+        range 1000 120000
+        default 10000
+        help
+            SO_SNDTIMEO on the edge socket: a peer that stops reading cannot
+            block the tunnel task longer than this; the run then ends with
+            CFT_ERR_TIMEOUT. Used when cft_config_t.send_timeout_ms is 0.
+
+    config CFT_DRAIN_TIMEOUT_MS
+        int "GOAWAY drain timeout (ms)"
+        range 1000 600000
+        default 30000
+        help
+            After the edge sends GOAWAY, in-flight requests get this long to
+            finish before cft_tunnel_run() returns CFT_DRAINED anyway.
+            Used when cft_config_t.drain_timeout_ms is 0.
+
+    config CFT_REGISTER_TIMEOUT_MS
+        int "Registration timeout (ms)"
+        range 1000 120000
+        default 15000
+        help
+            Deadline from "TLS is up" to a successful registration. An edge that
+            keeps the connection alive but never completes the control-stream
+            registration would otherwise leave the device offline; the run then
+            ends with CFT_ERR_TIMEOUT and the caller reconnects with backoff.
+            Used when cft_config_t.register_timeout_ms is 0.
+
+    config CFT_SEND_BUDGET_BYTES
+        int "Send budget per loop iteration (bytes)"
+        range 1024 1048576
+        default 16384
+        help
+            At most this many bytes are written to the edge before the tunnel
+            task checks for incoming data (edge PINGs, WINDOW_UPDATEs) and
+            serves it. Without it a large streamed response is written in one
+            go and the edge may drop the connection for unanswered PINGs while
+            the Wi-Fi uplink is slow. Used when cft_config_t.send_budget_bytes is 0.
+
+endmenu

@@ -1,0 +1,27 @@
+version: "0.1.0"
+description: "Unofficial Cloudflare Tunnel connector for ESP32: serves HTTP requests for a tunnel hostname without cloudflared"
+license: "MIT"
+url: "https://github.com/joberthel/esp32-cftunnel"
+repository: "https://github.com/joberthel/esp32-cftunnel.git"
+issues: "https://github.com/joberthel/esp32-cftunnel/issues"
+targets:
+  - esp32
+  - esp32c3
+  - esp32s3
+  - esp32c6
+dependencies:
+  idf: ">=5.1"
+  espressif/nghttp: ">=1.68.1,<2.0.0"
+files:
+  exclude:
+    # PlatformIO only: vendored nghttp2 (the registry component espressif/nghttp is used instead), build helper, examples
+    - "third_party/**/*"
+    - "library.json"
+    - "scripts/pio_build.py"
+    - "examples/platformio_*/**/*"
+    - "build/**/*"
+    - "release-please-config.json"
+    - ".release-please-manifest.json"
+    - ".github/**/*"
+    - "test/**/*"
+    - "scripts/quick-tunnel-token.sh"

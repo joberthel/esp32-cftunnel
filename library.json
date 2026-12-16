@@ -1,0 +1,68 @@
+{
+  "name": "esp32-cftunnel",
+  "version": "0.1.0",
+  "description": "Unofficial Cloudflare Tunnel connector for ESP32: serves HTTP requests for a tunnel hostname without cloudflared (TLS 1.3 + HTTP/2 + Cap'n Proto RPC)",
+  "keywords": "cloudflare, tunnel, esp32, http2, tls1.3",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "joberthel",
+      "url": "https://github.com/joberthel"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joberthel/esp32-cftunnel.git"
+  },
+  "headers": ["cftunnel.h", "CfTunnel.hpp", "cft_proxy.h", "cft_nvs.h"],
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32"],
+  "export": {
+    "include": [
+      "include",
+      "src",
+      "scripts/pio_build.py",
+      "third_party",
+      "library.json",
+      "LICENSE*",
+      "README.md",
+      "API.md"
+    ]
+  },
+  "build": {
+    "srcDir": ".",
+    "includeDir": "include",
+    "srcFilter": [
+      "-<*>",
+      "+<src/*.c>",
+      "+<src/*.cpp>",
+      "+<third_party/nghttp2/lib/nghttp2_alpn.c>",
+      "+<third_party/nghttp2/lib/nghttp2_buf.c>",
+      "+<third_party/nghttp2/lib/nghttp2_callbacks.c>",
+      "+<third_party/nghttp2/lib/nghttp2_debug.c>",
+      "+<third_party/nghttp2/lib/nghttp2_extpri.c>",
+      "+<third_party/nghttp2/lib/nghttp2_frame.c>",
+      "+<third_party/nghttp2/lib/nghttp2_hd.c>",
+      "+<third_party/nghttp2/lib/nghttp2_hd_huffman.c>",
+      "+<third_party/nghttp2/lib/nghttp2_hd_huffman_data.c>",
+      "+<third_party/nghttp2/lib/nghttp2_helper.c>",
+      "+<third_party/nghttp2/lib/nghttp2_http.c>",
+      "+<third_party/nghttp2/lib/nghttp2_map.c>",
+      "+<third_party/nghttp2/lib/nghttp2_mem.c>",
+      "+<third_party/nghttp2/lib/nghttp2_option.c>",
+      "+<third_party/nghttp2/lib/nghttp2_outbound_item.c>",
+      "+<third_party/nghttp2/lib/nghttp2_pq.c>",
+      "+<third_party/nghttp2/lib/nghttp2_priority_spec.c>",
+      "+<third_party/nghttp2/lib/nghttp2_queue.c>",
+      "+<third_party/nghttp2/lib/nghttp2_ratelim.c>",
+      "+<third_party/nghttp2/lib/nghttp2_rcbuf.c>",
+      "+<third_party/nghttp2/lib/nghttp2_session.c>",
+      "+<third_party/nghttp2/lib/nghttp2_stream.c>",
+      "+<third_party/nghttp2/lib/nghttp2_submit.c>",
+      "+<third_party/nghttp2/lib/nghttp2_time.c>",
+      "+<third_party/nghttp2/lib/nghttp2_version.c>",
+      "+<third_party/nghttp2/lib/sfparse.c>"
+    ],
+    "extraScript": "scripts/pio_build.py"
+  }
+}
