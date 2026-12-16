@@ -1,0 +1,28 @@
+menu "cftunnel example"
+
+    config CFT_EXAMPLE_TOKEN
+        string "Tunnel token"
+        default ""
+        help
+            Token from the Zero Trust dashboard ("cloudflared tunnel run --token <this>")
+            or from scripts/quick-tunnel-token.sh. The token is the full tunnel
+            credential: do not commit sdkconfig with it filled in.
+
+    config CFT_EXAMPLE_TASK_STACK
+        int "Tunnel task stack size (bytes)"
+        default 10240
+        help
+            TLS handshake (X.509 verify, ECDH) and nghttp2 run on this stack.
+            The example logs the high water mark so this can be tuned.
+
+    config CFT_EXAMPLE_WIFI_NO_POWERSAVE
+        bool "Disable Wi-Fi modem sleep"
+        default n
+        help
+            With modem sleep (the IDF default) the station wakes only at DTIM beacons,
+            so an incoming request can wait up to one beacon interval (~100 ms).
+            Disabling it lowers that latency at the cost of much higher idle current.
+            Measured on an ESP32-C3: no effect on response throughput (~70-100 KB/s,
+            limited by the TCP/Wi-Fi send path, not by TLS or the library).
+
+endmenu
