@@ -12,6 +12,7 @@
  */
 #include <errno.h>
 #include <netdb.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/select.h>
@@ -558,6 +559,7 @@ static void test_retry_after_reset_on_run(void) {
 }
 
 int main(void) {
+    signal(SIGPIPE, SIG_IGN);
     test_multi_addr_fallback();
     test_retry_after_reset_on_run();
     result_t r;
