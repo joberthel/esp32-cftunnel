@@ -13,9 +13,8 @@
           "jsonpath": "$.version"
         },
         {
-          "type": "yaml",
-          "path": "idf_component.yml",
-          "jsonpath": "$.version"
+          "type": "generic",
+          "path": "idf_component.yml"
         }
       ]
     }

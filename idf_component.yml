@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.1.0" # x-release-please-version
 description: "Unofficial Cloudflare Tunnel connector for ESP32: serves HTTP requests for a tunnel hostname without cloudflared"
 license: "MIT"
 url: "https://github.com/joberthel/esp32-cftunnel"
